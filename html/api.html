@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>API Docs - Kziyt</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',sans-serif;background:linear-gradient(135deg,#0a1929 0%,#1a237e 100%);color:#e3f2fd;min-height:100vh}
+.header{text-align:center;padding:40px 20px 20px;border-bottom:1px solid rgba(100,181,246,.2)}
+.header h1{font-size:2em;color:#64b5f6;margin-bottom:6px}.header p{color:#90caf9;font-size:.95em}
+.container{max-width:900px;margin:0 auto;padding:30px 20px}
+.section{margin-bottom:32px}
+.section-title{font-size:1.1em;font-weight:700;color:#64b5f6;margin-bottom:14px;display:flex;align-items:center;gap:8px;padding-bottom:8px;border-bottom:1px solid rgba(100,181,246,.15)}
+.card{background:rgba(255,255,255,.05);border:1px solid rgba(100,181,246,.15);border-radius:14px;margin-bottom:12px;overflow:hidden}
+.card-head{display:flex;align-items:center;gap:10px;padding:14px 18px;cursor:pointer;transition:.2s}
+.card-head:hover{background:rgba(100,181,246,.08)}
+.method{font-family:'Courier New',monospace;font-size:.78em;font-weight:700;padding:3px 9px;border-radius:6px;flex-shrink:0}
+.get{background:rgba(76,175,80,.2);color:#81c784}.post{background:rgba(33,150,243,.2);color:#64b5f6}
+.put{background:rgba(255,152,0,.2);color:#ffb74d}.delete{background:rgba(244,67,54,.2);color:#ef9a9a}
+.route{font-family:'Courier New',monospace;font-size:.9em;color:#e3f2fd;flex:1}
+.desc{font-size:.82em;color:#90caf9}
+.card-body{padding:0 18px 16px;display:none}
+.card-body.open{display:block}
+.param-table{width:100%;border-collapse:collapse;font-size:.82em;margin-top:10px}
+.param-table th{text-align:left;padding:6px 10px;background:rgba(100,181,246,.1);color:#64b5f6;font-size:.8em;text-transform:uppercase}
+.param-table td{padding:7px 10px;border-bottom:1px solid rgba(255,255,255,.05);color:#b3d9ff;vertical-align:top}
+.param-table td:first-child{font-family:'Courier New',monospace;color:#81c784;white-space:nowrap}
+.example{margin-top:12px;background:rgba(0,0,0,.3);border-radius:8px;padding:12px 14px;font-family:'Courier New',monospace;font-size:.8em;color:#a5d6a7;overflow-x:auto;white-space:pre}
+.tag{font-size:.72em;padding:2px 7px;border-radius:5px;background:rgba(244,67,54,.2);color:#ef9a9a;margin-left:6px}
+.tag.opt{background:rgba(76,175,80,.15);color:#81c784}
+.try-box{margin-top:14px;background:rgba(100,181,246,.05);border:1px solid rgba(100,181,246,.1);border-radius:10px;padding:14px}
+.try-box label{font-size:.8em;color:#90caf9;display:block;margin-bottom:4px}
+.try-box input,.try-box textarea{width:100%;background:rgba(255,255,255,.07);border:1px solid rgba(100,181,246,.2);border-radius:8px;padding:8px 12px;color:#e3f2fd;font-size:.85em;font-family:'Courier New',monospace;outline:none;margin-bottom:8px}
+.try-box input:focus,.try-box textarea:focus{border-color:#64b5f6}
+.try-btn{padding:8px 18px;background:linear-gradient(135deg,#1565c0,#0288d1);color:white;border:none;border-radius:8px;cursor:pointer;font-size:.85em;font-weight:600;transition:.2s}
+.try-btn:hover{transform:translateY(-1px);box-shadow:0 4px 14px rgba(100,181,246,.3)}
+.try-result{margin-top:10px;background:rgba(0,0,0,.4);border-radius:8px;padding:10px 12px;font-family:'Courier New',monospace;font-size:.78em;color:#a5d6a7;max-height:200px;overflow-y:auto;display:none;white-space:pre-wrap;word-break:break-all}
+.chevron{margin-left:auto;color:#546e7a;transition:.3s}
+.card-head.open .chevron{transform:rotate(180deg)}
+.badge-auth{font-size:.72em;padding:2px 8px;background:rgba(255,152,0,.15);color:#ffb74d;border-radius:5px;border:1px solid rgba(255,152,0,.2)}
+</style>
+</head>
+<body>
+<div class="header">
+  <h1><i class="fas fa-code"></i> API Docs</h1>
+  <p>Tài liệu API · Base URL: <code style="color:#81c784;font-size:.9em">https://your-app.onrender.com</code></p>
+</div>
+<div class="container">
+
+  <!-- KEY SYSTEM -->
+  <div class="section">
+    <div class="section-title"><i class="fas fa-key"></i> Key System</div>
+
+    <div class="card">
+      <div class="card-head" onclick="toggle(this)">
+        <span class="method post">POST</span>
+        <span class="route">/api/key/activate</span>
+        <span class="desc">Kích hoạt master key → nhận API keys</span>
+        <i class="fas fa-chevron-down chevron"></i>
+      </div>
+      <div class="card-body">
+        <table class="param-table"><thead><tr><th>Param</th><th>Loại</th><th>Mô tả</th></tr></thead><tbody>
+          <tr><td>masterKey</td><td>string <span class="tag">bắt buộc</span></td><td>Master key dạng API_KEY-Qziyt-XXXX-XXXX-XXXX</td></tr>
+        </tbody></table>
+        <div class="example">POST /api/key/activate
+Content-Type: application/json
+{ "masterKey": "API_KEY-Qziyt-HDGDT-VG7BZ-9FETM" }
+
+// Response:
+{ "status": true, "keys": [
+    { "key": "qziyt-AB12", "prefix": "qziyt", "expires": 1234567890 },
+    { "key": "qzit-CD34", "prefix": "qzit", "expires": 1234567890 },
+    ...
+]}</div>
+        <div class="try-box">
+          <label>masterKey</label>
+          <input id="mk-input" placeholder="API_KEY-Qziyt-...">
+          <button class="try-btn" onclick="tryActivate()">▶ Thử</button>
+          <div class="try-result" id="mk-result"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head" onclick="toggle(this)">
+        <span class="method get">GET</span>
+        <span class="route">/api/key/check?key=xxx</span>
+        <span class="desc">Kiểm tra API key còn hạn không</span>
+        <i class="fas fa-chevron-down chevron"></i>
+      </div>
+      <div class="card-body">
+        <table class="param-table"><thead><tr><th>Query</th><th>Loại</th><th>Mô tả</th></tr></thead><tbody>
+          <tr><td>key</td><td>string <span class="tag">bắt buộc</span></td><td>API key cần kiểm tra</td></tr>
+        </tbody></table>
+        <div class="example">GET /api/key/check?key=qziyt-AB12
+// Response: { "status": true, "key": "qziyt-AB12", "expires": 1234567890, "prefix": "qziyt" }</div>
+        <div class="try-box">
+          <label>API key</label>
+          <input id="kc-input" placeholder="qziyt-XXXX">
+          <button class="try-btn" onclick="tryCheck()">▶ Thử</button>
+          <div class="try-result" id="kc-result"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- NOTE API -->
+  <div class="section">
+    <div class="section-title"><i class="fas fa-sticky-note"></i> Note API</div>
+
+    <div class="card">
+      <div class="card-head" onclick="toggle(this)">
+        <span class="method get">GET</span>
+        <span class="route">/note/:uuid</span>
+        <span class="desc">Lấy nội dung note (browser→HTML, curl→text)</span>
+        <i class="fas fa-chevron-down chevron"></i>
+      </div>
+      <div class="card-body">
+        <table class="param-table"><thead><tr><th>Param</th><th>Loại</th><th>Mô tả</th></tr></thead><tbody>
+          <tr><td>uuid</td><td>string <span class="tag">bắt buộc</span></td><td>UUID của note (tự tạo nếu không có)</td></tr>
+          <tr><td>raw</td><td>boolean <span class="tag opt">tuỳ chọn</span></td><td>?raw=true → trả text thuần</td></tr>
+        </tbody></table>
+        <div class="example">GET /note/my-note-id → HTML editor
+GET /note/my-note-id?raw=true → plain text</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head" onclick="toggle(this)">
+        <span class="method put">PUT</span>
+        <span class="route">/note/:uuid</span>
+        <span class="desc">Lưu/cập nhật note</span>
+        <i class="fas fa-chevron-down chevron"></i>
+      </div>
+      <div class="card-body">
+        <div class="example">PUT /note/my-note-id
+Content-Type: text/plain
+Body: nội dung note ở đây</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VOICE API -->
+  <div class="section">
+    <div class="section-title"><i class="fas fa-volume-up"></i> Voice API (TTS)</div>
+    <div class="card">
+      <div class="card-head" onclick="toggle(this)">
+        <span class="method get">GET</span>
+        <span class="route">/voic?text=xxx&lang=vi</span>
+        <span class="desc">Text-to-speech → trả file audio MP3</span>
+        <i class="fas fa-chevron-down chevron"></i>
+      </div>
+      <div class="card-body">
+        <table class="param-table"><thead><tr><th>Query</th><th>Loại</th><th>Mô tả</th></tr></thead><tbody>
+          <tr><td>text</td><td>string <span class="tag">bắt buộc</span></td><td>Nội dung cần đọc (tối đa 500 ký tự)</td></tr>
+          <tr><td>lang</td><td>string <span class="tag opt">tuỳ chọn</span></td><td>Ngôn ngữ (vi, en, ja...) mặc định: vi</td></tr>
+        </tbody></table>
+        <div class="example">GET /voic?text=Xin chào&lang=vi → audio/mpeg</div>
+        <div class="try-box">
+          <label>Text cần đọc</label>
+          <input id="tts-text" placeholder="Xin chào mọi người" value="Xin chào mọi người">
+          <label>Ngôn ngữ</label>
+          <input id="tts-lang" placeholder="vi" value="vi" style="max-width:80px">
+          <br>
+          <button class="try-btn" onclick="tryTTS()">▶ Nghe thử</button>
+          <div id="tts-player" style="margin-top:10px;display:none">
+            <audio id="tts-audio" controls style="width:100%"></audio>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOT HOSTING -->
+  <div class="section">
+    <div class="section-title"><i class="fas fa-server"></i> Bot-Hosting API</div>
+    <div class="card">
+      <div class="card-head" onclick="toggle(this)">
+        <span class="method get">GET</span>
+        <span class="route">/api/bh/info?token=xxx</span>
+        <span class="desc">Xem thông tin tài khoản Bot-Hosting</span>
+        <i class="fas fa-chevron-down chevron"></i>
+      </div>
+      <div class="card-body">
+        <table class="param-table"><thead><tr><th>Query</th><th>Loại</th><th>Mô tả</th></tr></thead><tbody>
+          <tr><td>token</td><td>string <span class="tag">bắt buộc</span></td><td>Token bot-hosting.net</td></tr>
+        </tbody></table>
+        <div class="example">GET /api/bh/info?token=Bearer_xxx
+// Response: { "status": true, "account": { "username": "...", "coins": 100 }, ... }</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DISCORD QUESTS -->
+  <div class="section">
+    <div class="section-title"><i class="fab fa-discord"></i> Discord Quests API</div>
+    <div class="card">
+      <div class="card-head" onclick="toggle(this)">
+        <span class="method get">GET</span>
+        <span class="route">/api/quests?token=xxx</span>
+        <span class="desc">Xem danh sách quests + trạng thái</span>
+        <i class="fas fa-chevron-down chevron"></i>
+      </div>
+      <div class="card-body">
+        <div class="example">GET /api/quests?token=MTxx...
+// Response: { "status": true, "count": 2, "quests": [
+//   { "id": "...", "name": "Game XYZ", "enrolled": true, "completed": false,
+//     "taskType": "WATCH_VIDEO", "progress": "30/60", ... }
+// ]}</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head" onclick="toggle(this)">
+        <span class="method get">GET</span>
+        <span class="route">/api/quests/me?token=xxx</span>
+        <span class="desc">Xem thông tin user Discord</span>
+        <i class="fas fa-chevron-down chevron"></i>
+      </div>
+      <div class="card-body">
+        <div class="example">GET /api/quests/me?token=MTxx...
+// Response: { "status": true, "user": { "id": "...", "username": "Kziyt" } }</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+function toggle(head) {
+  head.classList.toggle('open');
+  head.nextElementSibling.classList.toggle('open');
+}
+
+function showResult(id, data) {
+  const el = document.getElementById(id);
+  el.style.display = 'block';
+  el.textContent = JSON.stringify(data, null, 2);
+}
+
+async function tryActivate() {
+  const key = document.getElementById('mk-input').value.trim();
+  if (!key) return;
+  try {
+    const r = await fetch('/api/key/activate', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({masterKey: key}) });
+    showResult('mk-result', await r.json());
+  } catch(e) { showResult('mk-result', {error: e.message}); }
+}
+
+async function tryCheck() {
+  const key = document.getElementById('kc-input').value.trim();
+  if (!key) return;
+  try {
+    const r = await fetch('/api/key/check?key=' + encodeURIComponent(key));
+    showResult('kc-result', await r.json());
+  } catch(e) { showResult('kc-result', {error: e.message}); }
+}
+
+function tryTTS() {
+  const text = document.getElementById('tts-text').value.trim();
+  const lang = document.getElementById('tts-lang').value.trim() || 'vi';
+  if (!text) return;
+  const audio = document.getElementById('tts-audio');
+  audio.src = `/voic?text=${encodeURIComponent(text)}&lang=${lang}&t=${Date.now()}`;
+  document.getElementById('tts-player').style.display = 'block';
+  audio.play();
+}
+</script>
+</body>
+</html>

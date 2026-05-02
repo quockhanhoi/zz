@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Auto Quests · Kziyt</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+<style>
+:root{--bg:#0d0f14;--bg2:#13161e;--bg3:#1a1d27;--border:#2a2d3a;--border2:#353848;--text:#e8eaf0;--text2:#9096a8;--accent:#7289da;--accent2:#5b6eae;--accentDim:rgba(114,137,218,.12);--warn:#f59e0b;--err:#f87171;--green:#4ade80;--mono:'JetBrains Mono',monospace;--sans:'Segoe UI',sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);min-height:100vh}
+.app{max-width:760px;margin:0 auto;padding:24px 16px 64px}
+.back-btn{display:inline-flex;align-items:center;gap:6px;color:var(--text2);font-size:.85em;text-decoration:none;margin-bottom:16px;padding:6px 12px;background:var(--bg2);border-radius:8px;border:1px solid var(--border);transition:.2s}
+.back-btn:hover{color:var(--text);border-color:var(--border2)}
+.header{padding:20px 0 16px;border-bottom:1px solid var(--border);margin-bottom:20px}
+.header h1{font-size:18px;font-weight:700}.header h1 span{color:var(--accent)}
+.header p{font-size:12px;color:var(--text2);margin-top:4px}
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:18px;margin-bottom:14px}
+.card-title{font-size:12px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.8px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+label{display:block;font-size:12px;color:var(--text2);margin-bottom:5px;font-weight:500}
+input,textarea{width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:9px 12px;color:var(--text);font-size:13px;font-family:var(--sans);outline:none;transition:border-color .2s;margin-bottom:10px}
+input:focus,textarea:focus{border-color:var(--accent)}
+input::placeholder,textarea::placeholder{color:#4a4f62}
+textarea{resize:vertical;min-height:80px;font-family:var(--mono);font-size:12px;line-height:1.6;margin-bottom:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:9px 16px;border-radius:8px;border:none;cursor:pointer;font-size:13px;font-weight:600;font-family:var(--sans);transition:all .15s;white-space:nowrap}
+.btn-primary{background:var(--accent);color:white}
+.btn-primary:hover:not(:disabled){background:var(--accent2);transform:translateY(-1px)}
+.btn-ghost{background:var(--bg3);color:var(--text2);border:1px solid var(--border)}
+.btn-ghost:hover:not(:disabled){border-color:var(--border2);color:var(--text)}
+.btn-danger{background:rgba(248,113,113,.15);color:var(--err);border:1px solid rgba(248,113,113,.2)}
+.btn-danger:hover:not(:disabled){background:rgba(248,113,113,.25)}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none!important}
+.btn-sm{padding:6px 12px;font-size:12px}
+.btn-full{width:100%}
+.flex-between{display:flex;align-items:center;justify-content:space-between}
+.divider{height:1px;background:var(--border);margin:12px 0}
+.hint{font-size:11px;color:var(--text2);margin-top:4px;line-height:1.5}
+
+/* Token list */
+.token-list{display:flex;flex-direction:column;gap:5px;max-height:200px;overflow-y:auto;margin-bottom:10px}
+.token-item{display:flex;align-items:center;gap:8px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:8px 11px}
+.token-item.active-t{border-color:var(--accent);background:var(--accentDim)}
+.ti-num{font-family:var(--mono);font-size:11px;color:var(--text2);min-width:22px;flex-shrink:0}
+.ti-info{flex:1;overflow:hidden}
+.ti-mask{font-family:var(--mono);font-size:12px;color:var(--text);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ti-user{font-size:11px;color:var(--text2)}
+.ti-status{font-size:11px;min-width:80px;text-align:right;flex-shrink:0}
+.ti-del{background:none;border:none;cursor:pointer;color:var(--err);padding:2px 5px;font-size:13px;border-radius:4px;opacity:.5;flex-shrink:0}
+.ti-del:hover{opacity:1}
+
+/* Quest cards */
+.quest-list{display:flex;flex-direction:column;gap:8px}
+.quest-card{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:13px 15px}
+.quest-card.done{border-color:rgba(74,222,128,.25);opacity:.8}
+.quest-card.enrolled{border-color:rgba(114,137,218,.3)}
+.quest-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.quest-icon{font-size:1.3em}
+.quest-name{font-size:13px;font-weight:600;flex:1}
+.quest-badge{font-size:10px;padding:2px 8px;border-radius:5px;font-weight:600;flex-shrink:0}
+.badge-done{background:rgba(74,222,128,.15);color:#4ade80}
+.badge-enrolled{background:rgba(114,137,218,.15);color:#7289da}
+.badge-pending{background:rgba(144,144,168,.1);color:var(--text2)}
+.quest-meta{display:flex;gap:12px;font-size:11px;color:var(--text2);flex-wrap:wrap}
+.quest-meta span{display:flex;align-items:center;gap:4px}
+.progress-mini{height:4px;background:var(--border);border-radius:2px;overflow:hidden;margin-top:7px}
+.progress-mini-fill{height:100%;background:linear-gradient(90deg,var(--accent),#a0b4f0);border-radius:2px;transition:width .4s}
+
+/* Log */
+.log{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px;font-family:var(--mono);font-size:11px;color:var(--text2);min-height:50px;max-height:220px;overflow-y:auto;line-height:1.7}
+.log .ok{color:var(--green)}.log .err{color:var(--err)}.log .warn{color:var(--warn)}.log .info{color:var(--accent)}
+
+/* Spin */
+.spin{display:inline-block;width:13px;height:13px;border:2px solid currentColor;border-top-color:transparent;border-radius:50%;animation:spin .6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<div class="app">
+  <a class="back-btn" href="/"><i class="fas fa-arrow-left"></i> Trang chủ</a>
+  <div class="header">
+    <h1><i class="fab fa-discord"></i> Auto <span>Quests</span></h1>
+    <p>Xem trạng thái Discord Quests · Multi-token · Thêm nhiều token chạy cùng lúc</p>
+  </div>
+
+  <!-- TOKEN MANAGEMENT -->
+  <div class="card">
+    <div class="card-title">
+      <span>🔑 Discord Tokens</span>
+      <span id="token-count" style="color:var(--accent);font-family:var(--mono);font-size:11px">0 token</span>
+    </div>
+    <div class="token-list" id="token-list">
+      <div style="font-size:12px;color:var(--text2);padding:4px 0">Chưa có token nào.</div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:flex-start">
+      <textarea id="inp-tokens" placeholder="Dán Discord token vào đây (1/dòng, có thể nhiều token)..."></textarea>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:8px">
+      <button class="btn btn-primary btn-sm" onclick="addTokens()">➕ Thêm token</button>
+      <button class="btn btn-ghost btn-sm" onclick="clearAllTokens()">🗑 Xoá tất cả</button>
+      <button class="btn btn-ghost btn-sm" onclick="saveTokens()">💾 Lưu</button>
+    </div>
+    <p class="hint">Token Discord: vào Discord Web → F12 → Application → Local Storage → token</p>
+  </div>
+
+  <!-- QUESTS VIEWER -->
+  <div class="card">
+    <div class="card-title flex-between">
+      <span>🎯 Quests Status</span>
+      <div style="display:flex;gap:7px">
+        <button class="btn btn-ghost btn-sm" onclick="fetchAllQuests()" id="btn-fetch">
+          <i class="fas fa-sync-alt"></i> Tải quests
+        </button>
+      </div>
+    </div>
+
+    <div id="quests-placeholder" style="font-size:12px;color:var(--text2)">
+      Thêm token rồi bấm <strong style="color:var(--accent)">Tải quests</strong> để xem.
+    </div>
+
+    <div id="quests-container" class="hidden">
+      <!-- Token tabs -->
+      <div id="token-tabs" style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:12px"></div>
+      <!-- Quest list -->
+      <div class="quest-list" id="quest-list"></div>
+    </div>
+  </div>
+
+  <!-- LOG -->
+  <div class="card">
+    <div class="card-title flex-between">
+      <span>📋 Log</span>
+      <button class="btn btn-ghost btn-sm" onclick="document.getElementById('log').innerHTML=''">Xoá</button>
+    </div>
+    <div class="log" id="log">Thêm token rồi bấm Tải quests.</div>
+  </div>
+</div>
+
+<script>
+let tokens = []; // { raw, mask, username, quests }
+let activeTab = 0;
+
+function maskToken(t) {
+  if (!t || t.length < 16) return '***';
+  return t.slice(0,8) + '···' + t.slice(-6);
+}
+
+function addTokens() {
+  const raw = document.getElementById('inp-tokens').value.trim();
+  if (!raw) return;
+  const lines = raw.split(/[\n,]+/).map(l => l.trim()).filter(l => l.length > 20);
+  let added = 0;
+  lines.forEach(tok => {
+    if (!tokens.find(t => t.raw === tok)) {
+      tokens.push({ raw: tok, mask: maskToken(tok), username: '', quests: null, error: null });
+      added++;
+    }
+  });
+  document.getElementById('inp-tokens').value = '';
+  if (added) addLog(`➕ Thêm ${added} token. Tổng: ${tokens.length}.`, 'info');
+  renderTokenList();
+}
+
+function clearAllTokens() {
+  tokens = [];
+  localStorage.removeItem('aq_tokens');
+  renderTokenList();
+  document.getElementById('quests-placeholder').style.display = 'block';
+  document.getElementById('quests-container').classList.add('hidden');
+}
+
+function saveTokens() {
+  localStorage.setItem('aq_tokens', JSON.stringify(tokens.map(t => t.raw)));
+  addLog('💾 Đã lưu tokens.', 'info');
+}
+
+function loadTokens() {
+  try {
+    const saved = JSON.parse(localStorage.getItem('aq_tokens') || '[]');
+    saved.forEach(r => {
+      if (r && !tokens.find(t => t.raw === r))
+        tokens.push({ raw: r, mask: maskToken(r), username: '', quests: null, error: null });
+    });
+  } catch(e) {}
+  renderTokenList();
+}
+
+function removeToken(i) {
+  tokens.splice(i, 1);
+  if (activeTab >= tokens.length) activeTab = Math.max(0, tokens.length - 1);
+  renderTokenList();
+  if (tokens.length === 0) {
+    document.getElementById('quests-placeholder').style.display = 'block';
+    document.getElementById('quests-container').classList.add('hidden');
+  } else renderTabs();
+}
+
+function renderTokenList() {
+  const c = document.getElementById('token-list');
+  document.getElementById('token-count').textContent = tokens.length + ' token';
+  if (!tokens.length) { c.innerHTML = '<div style="font-size:12px;color:var(--text2);padding:4px 0">Chưa có token nào.</div>'; return; }
+  c.innerHTML = tokens.map((t, i) => {
+    const status = t.error ? `<span style="color:var(--err)">❌ lỗi</span>`
+      : t.quests === null ? `<span style="color:var(--text2)">⬜ chưa tải</span>`
+      : `<span style="color:var(--green)">✅ ${t.quests.length} quest</span>`;
+    return `<div class="token-item${i===activeTab?' active-t':''}">
+      <span class="ti-num">${i+1}.</span>
+      <div class="ti-info">
+        <span class="ti-mask">${t.mask}</span>
+        ${t.username ? `<span class="ti-user">@${t.username}</span>` : ''}
+      </div>
+      <span class="ti-status">${status}</span>
+      <button class="ti-del" onclick="removeToken(${i})">✕</button>
+    </div>`;
+  }).join('');
+}
+
+function addLog(msg, type = 'info') {
+  const log = document.getElementById('log');
+  const d = document.createElement('div'); d.className = type;
+  const t = new Date().toLocaleTimeString('vi-VN', { hour12: false });
+  d.textContent = `[${t}] ${msg}`; log.appendChild(d); log.scrollTop = log.scrollHeight;
+}
+
+async function fetchAllQuests() {
+  if (!tokens.length) { addLog('❌ Chưa có token!', 'err'); return; }
+  const btn = document.getElementById('btn-fetch');
+  btn.disabled = true; btn.innerHTML = '<span class="spin"></span> Đang tải...';
+  addLog(`🔄 Tải quests cho ${tokens.length} token...`, 'info');
+
+  for (let i = 0; i < tokens.length; i++) {
+    tokens[i].error = null;
+    try {
+      // Lấy user info
+      const meResp = await fetch('/api/quests/me?token=' + encodeURIComponent(tokens[i].raw));
+      const meData = await meResp.json();
+      if (meData.status && meData.user) tokens[i].username = meData.user.username;
+
+      // Lấy quests
+      const qResp = await fetch('/api/quests?token=' + encodeURIComponent(tokens[i].raw));
+      const qData = await qResp.json();
+
+      if (qData.status) {
+        tokens[i].quests = qData.quests || [];
+        addLog(`✅ Token ${i+1} (${tokens[i].username||tokens[i].mask}): ${tokens[i].quests.length} quest`, 'ok');
+      } else {
+        tokens[i].error = qData.message || 'Lỗi';
+        addLog(`❌ Token ${i+1}: ${tokens[i].error}`, 'err');
+      }
+    } catch(e) {
+      tokens[i].error = e.message;
+      addLog(`❌ Token ${i+1}: ${e.message}`, 'err');
+    }
+  }
+
+  renderTokenList();
+  renderTabs();
+  btn.disabled = false; btn.innerHTML = '<i class="fas fa-sync-alt"></i> Tải quests';
+}
+
+function renderTabs() {
+  document.getElementById('quests-placeholder').style.display = 'none';
+  document.getElementById('quests-container').classList.remove('hidden');
+
+  const tabsEl = document.getElementById('token-tabs');
+  tabsEl.innerHTML = tokens.map((t, i) => {
+    const label = t.username ? `@${t.username}` : `Token ${i+1}`;
+    const active = i === activeTab;
+    return `<button onclick="switchTokenTab(${i})" style="padding:6px 13px;border-radius:8px;border:1px solid ${active?'var(--accent)':'var(--border)'};background:${active?'var(--accentDim)':'var(--bg3)'};color:${active?'var(--accent)':'var(--text2)'};cursor:pointer;font-size:12px;font-weight:${active?'600':'400'};transition:.2s">${label}</button>`;
+  }).join('');
+
+  renderQuestList(activeTab);
+}
+
+function switchTokenTab(i) {
+  activeTab = i;
+  renderTabs();
+}
+
+function renderQuestList(idx) {
+  const t = tokens[idx];
+  const list = document.getElementById('quest-list');
+
+  if (t.error) { list.innerHTML = `<div style="font-size:13px;color:var(--err);padding:8px">❌ ${t.error}</div>`; return; }
+  if (!t.quests) { list.innerHTML = `<div style="font-size:13px;color:var(--text2);padding:8px">Chưa tải. Bấm Tải quests.</div>`; return; }
+  if (!t.quests.length) { list.innerHTML = `<div style="font-size:13px;color:var(--text2);padding:8px">Không có quest nào.</div>`; return; }
+
+  const TASK_ICONS = { WATCH_VIDEO: '🎬', WATCH_VIDEO_ON_MOBILE: '📱', PLAY_ON_DESKTOP: '🎮', STREAM_ON_DESKTOP: '📺', PLAY_ACTIVITY: '🕹️' };
+
+  list.innerHTML = t.quests.map(q => {
+    const icon = TASK_ICONS[q.taskType] || '🎯';
+    const badgeCls = q.completed ? 'badge-done' : q.enrolled ? 'badge-enrolled' : 'badge-pending';
+    const badgeTxt = q.completed ? '✅ Done' : q.enrolled ? '⚡ Enrolled' : '⬜ Pending';
+
+    // Parse progress
+    let progressPct = 0;
+    if (q.progress && q.progress.includes('/')) {
+      const [cur, tot] = q.progress.split('/').map(Number);
+      progressPct = tot > 0 ? Math.min(100, Math.round((cur / tot) * 100)) : 0;
+    }
+
+    const expires = q.expiresAt ? new Date(q.expiresAt).toLocaleDateString('vi-VN') : '—';
+
+    return `<div class="quest-card ${q.completed?'done':q.enrolled?'enrolled':''}">
+      <div class="quest-head">
+        <span class="quest-icon">${icon}</span>
+        <span class="quest-name">${q.name}</span>
+        <span class="quest-badge ${badgeCls}">${badgeTxt}</span>
+      </div>
+      <div class="quest-meta">
+        <span><i class="fas fa-tasks" style="font-size:10px"></i> ${q.taskType || '—'}</span>
+        <span><i class="fas fa-chart-line" style="font-size:10px"></i> ${q.progress}</span>
+        <span><i class="fas fa-calendar" style="font-size:10px"></i> ${expires}</span>
+        <span style="font-family:var(--mono);color:var(--text2);font-size:10px">#${q.id.slice(-6)}</span>
+      </div>
+      ${!q.completed && q.progress ? `
+      <div class="progress-mini">
+        <div class="progress-mini-fill" style="width:${progressPct}%"></div>
+      </div>` : ''}
+    </div>`;
+  }).join('');
+}
+
+// Input: Enter để add
+document.getElementById('inp-tokens').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && e.ctrlKey) { e.preventDefault(); addTokens(); }
+});
+
+loadTokens();
+</script>
+</body>
+</html>
